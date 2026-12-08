@@ -130,6 +130,20 @@ def test_cv_unilasso():
     assert type(extracted_fit.intercept) == np.float64
 
 
+def test_extract_cv_returns_fit_at_best_lambda():
+    # With this seed, CV chooses a lambda inside the path (best_idx < 99).
+    X, y = simulate_gaussian_data(n=100, p=20, seed=2)
+    result = cv_unilasso(X, y, family="gaussian", seed=2)
+    assert result.best_idx < len(result.lmdas) - 1
+
+    extracted_fit = extract_cv(result)
+
+    # The refit path ends at the best lambda.
+    assert np.isclose(result.lasso_model.lmdas[-1], result.best_lmda)
+    assert np.allclose(extracted_fit.coefs, result.coefs[-1])
+    assert np.isclose(extracted_fit.intercept, result.intercept[-1])
+
+
 def test_predict():
     X, y = simulate_gaussian_data(n=100, p=5)
     result = fit_unilasso(X, y, family="gaussian", lmdas=[0.1, 0.2])

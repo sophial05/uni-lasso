@@ -598,8 +598,10 @@ def extract_cv(cv_result: UniLassoCVResult) -> UniLassoResult:
         - UniLassoResult object with the best coefficients and intercept.
     """
 
-    best_coef = cv_result.coefs[cv_result.best_idx].squeeze()
-    best_intercept = cv_result.intercept[cv_result.best_idx].squeeze()
+    # The final model is refit along a path that ends at the best lambda, so
+    # its last row holds the best fit. best_idx indexes the CV path instead.
+    best_coef = cv_result.coefs[-1].squeeze()
+    best_intercept = cv_result.intercept[-1].squeeze()
 
     extracted_fit = UniLassoResult(
         coefs=best_coef,
